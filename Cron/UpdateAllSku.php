@@ -650,7 +650,7 @@ class UpdateAllSku
         $new_bynder_alt_text = array_unique($imageMetadata['alt_text']);
 
         if ($data_value['type'] == "image") {
-            $image_link = $image_data['Base'] ?? "";
+            $image_link = $image_data['Base'] ?? $image_data['webimage'];
             return [
                 'is_doc' => false,
                 'entry' => [
@@ -1723,7 +1723,7 @@ class UpdateAllSku
     }
 
     /**
-     * When no image has the Base role, give placeholder entries the default roles
+     * When no image has any role, give the first image all the default roles
      *
      * @param array $image_detail
      * @return array
@@ -1732,24 +1732,15 @@ class UpdateAllSku
     {
         $replacementRoles = ["Base", "Small", "Swatch", "Thumbnail"];
         $flags = true;
-        foreach ($image_detail as &$item) {
-            if (in_array('Base', $item['image_role'])) {
+        foreach ($image_detail as $item) {
+            $roles = array_map('trim', (array)($item['image_role'] ?? []));
+            if (!empty(array_diff($roles, ['###', '']))) {
                 $flags = false;
             }
         }
-        foreach ($image_detail as &$item) {
-            if ($flags && isset($item['image_role']) && is_array($item['image_role'])) {
-                $containsPlaceholder = in_array("###\n", $item['image_role']);
-                $hasAllReplacementRoles = empty(array_diff($replacementRoles, $item['image_role']));
-                if ($hasAllReplacementRoles) {
-                    break;
-                }
-                if ($containsPlaceholder && !$hasAllReplacementRoles) {
-                    $item['image_role'] = $replacementRoles;
-                }
-            }
+        if ($flags && isset($image_detail[0])) {
+            $image_detail[0]['image_role'] = $replacementRoles;
         }
-        unset($item);
         return $image_detail;
     }
 

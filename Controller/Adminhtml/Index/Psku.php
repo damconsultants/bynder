@@ -465,7 +465,7 @@ class Psku extends \Magento\Backend\App\Action
                     $new_bynder_alt_text = $imageMetadata['alt_text'];
                     $new_bynder_mediaid_text = $imageMetadata['media_ids'];
                     if ($data_value['type'] == "image") {
-                        $image_link = $image_data['Base'] ?? "";
+                        $image_link = $image_data['Base'] ?? $image_data['webimage'];
 
                         $url = [$image_link . "\n"];
                         $type = "image";
@@ -517,7 +517,7 @@ class Psku extends \Magento\Backend\App\Action
                     $new_bynder_mediaid_text = $imageMetadata['media_ids'];
                     if ($data_value['type'] == "image") {
                         $image_link = "";
-                        $image_link = $image_data['Base'] ?? "";
+                        $image_link = $image_data['Base'] ?? $image_data['webimage'];
                         $url = [$image_link . "\n"];
                         $type = "image";
 
@@ -746,6 +746,7 @@ class Psku extends \Magento\Backend\App\Action
         $image_detail = [];
         $video_detail = [];
         $diff_image_detail = [];
+        $type = [];
         try {
             $storeId = $this->storeManagerInterface->getStore()->getId();
             $_product = $this->_productRepository->get($product_sku_key);
@@ -917,6 +918,15 @@ class Psku extends \Magento\Backend\App\Action
                         }
                     }
                     $array_merge = array_merge($new_image_detail, $diff_image_detail);
+                    $has_role = false;
+                    foreach ($image_detail as $img) {
+                        if (!empty(array_diff((array)$img['image_role'], ['###']))) {
+                            $has_role = true;
+                        }
+                    }
+                    if (!$has_role && isset($image_detail[0])) {
+                        $image_detail[0]['image_role'] = ['Base', 'Small', 'Thumbnail', 'Swatch'];
+                    }
                     $final_array_merge = array_merge($image_detail, $old_video_detail);
                     $type = [];
                     $image = [];
@@ -998,6 +1008,15 @@ class Psku extends \Magento\Backend\App\Action
                                 }
                             }
                         }
+                    }
+                    $has_role = false;
+                    foreach ($image_detail as $img) {
+                        if (!empty(array_diff((array)$img['image_role'], ['###']))) {
+                            $has_role = true;
+                        }
+                    }
+                    if (!$has_role && isset($image_detail[0])) {
+                        $image_detail[0]['image_role'] = ['Base', 'Small', 'Thumbnail', 'Swatch'];
                     }
                     $media_id = [];
                     $image = [];
@@ -1292,9 +1311,17 @@ class Psku extends \Magento\Backend\App\Action
                         }
                     }
                 }
+                $has_role = false;
+                foreach ($image_detail as $img) {
+                    if (!empty(array_diff((array)$img['image_role'], ['###']))) {
+                        $has_role = true;
+                    }
+                }
+                if (!$has_role && isset($image_detail[0])) {
+                    $image_detail[0]['image_role'] = ['Base', 'Small', 'Thumbnail', 'Swatch'];
+                }
                 $media_id = [];
                 $image = [];
-                $type = [];
                 $both_merge = array_merge($image_detail, $video_detail);
                 foreach ($both_merge as $img) {
                     $type[] = $img['item_type'];
